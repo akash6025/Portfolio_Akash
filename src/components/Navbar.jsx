@@ -1,140 +1,160 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FiSun, FiMoon, FiMenu, FiX, FiFileText } from 'react-icons/fi';
+import { FiArrowUpRight, FiMenu, FiX } from 'react-icons/fi';
 import { personalInfo } from '../data/projects';
 
-const links = [
-  { id: 'home', label: 'Home', href: '#home' },
-  { id: 'projects', label: 'Projects', href: '#projects' },
-  { id: 'skills', label: 'Skills', href: '#skills' },
-  { id: 'education', label: 'Education', href: '#education' },
-  { id: 'contact', label: 'Contact', href: '#contact' },
+const navLinks = [
+  { label: 'Index', href: '#top' },
+  { label: 'About', href: '#about' },
+  { label: 'Projects', href: '#work' },
+  { label: 'Skills', href: '#stack' },
 ];
 
-export default function Navbar({ darkMode, toggleDarkMode }) {
-  const [active, setActive] = useState('home');
-  const [mobileOpen, setMobileOpen] = useState(false);
+export default function Navbar({ onOpenMenu }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [lightPos, setLightPos] = useState({ x: 0, active: false });
+  const navRef = useRef(null);
+
+  const handleNavMove = (e) => {
+    const rect = navRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    setLightPos({ x: e.clientX - rect.left, active: true });
+  };
 
   useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY + 180;
-      for (let i = links.length - 1; i >= 0; i--) {
-        const el = document.getElementById(links[i].id);
-        if (el && el.offsetTop <= y) {
-          setActive(links[i].id);
-          break;
-        }
-      }
-    };
+    const onScroll = () => setScrolled(window.scrollY > 36);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   return (
-    <header className="fixed top-4 left-0 right-0 z-50 px-4 pointer-events-none">
-      <div className="mx-auto max-w-4xl flex items-center justify-between gap-3 rounded-2xl border border-border bg-card/85 backdrop-blur-xl px-3 py-2 shadow-bento-light dark:shadow-bento pointer-events-auto">
-        {/* Brand */}
-        <a
-          href="#home"
-          className="flex items-center gap-2 pl-2 pr-3 font-semibold text-sm text-fg hover:text-coral transition-colors"
-        >
-          <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-coral text-coral-contrast font-mono text-xs font-bold">
-            A
-          </span>
-          <span className="hidden sm:inline">{personalInfo.handle}</span>
-        </a>
-
-        {/* Desktop Floating Pill Links */}
-        <nav className="hidden md:flex items-center gap-1">
-          {links.map((link) => {
-            const isActive = active === link.id;
-            return (
-              <a
-                key={link.id}
-                href={link.href}
-                className={`relative px-3 py-1.5 rounded-xl text-[13px] font-medium transition-colors ${
-                  isActive ? 'text-fg' : 'text-fg-muted hover:text-fg'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-xl bg-subtle border border-border/70 -z-10"
-                  />
-                )}
-                {link.label}
-              </a>
-            );
-          })}
-        </nav>
-
-        {/* Actions */}
-        <div className="flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={toggleDarkMode}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-subtle/60 text-fg-muted hover:text-coral hover:border-coral/40 transition-colors"
-            aria-label="Toggle dark/light theme"
-          >
-            {darkMode ? <FiSun size={16} /> : <FiMoon size={16} />}
-          </button>
-
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'bg-void/85 backdrop-blur-xl border-b border-hairline'
+          : 'bg-transparent border-b border-transparent'
+      }`}
+    >
+      <div className="editorial-wrap">
+        <div className="flex h-16 items-center justify-between gap-4">
+          {/* Left Wordmark */}
           <a
-            href={personalInfo.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-coral px-3.5 py-2 text-xs font-semibold text-coral-contrast hover:brightness-105 transition"
+            href="#top"
+            className="inline-flex items-center gap-2.5 text-xs font-semibold uppercase tracking-[0.18em] text-chalk hover:text-signal transition-colors"
           >
-            <FiFileText size={13} />
-            Resume
+            <span className="h-2 w-2 rounded-full bg-signal animate-pulse" />
+            {personalInfo.name}
           </a>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((p) => !p)}
-            className="md:hidden flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-subtle/60 text-fg-muted"
-            aria-label="Toggle menu"
+          {/* Centered Minimal Navigation with Light-Source Hover Glow */}
+          <nav
+            ref={navRef}
+            onMouseMove={handleNavMove}
+            onMouseLeave={() => setLightPos((p) => ({ ...p, active: false }))}
+            className="relative hidden md:flex items-center gap-1 rounded-full border border-hairline bg-surface/60 backdrop-blur px-2 py-1 overflow-hidden"
           >
-            {mobileOpen ? <FiX size={16} /> : <FiMenu size={16} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Dropdown */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -8, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.98 }}
-            transition={{ duration: 0.18 }}
-            className="md:hidden mx-auto max-w-4xl mt-2 rounded-2xl border border-border bg-card/95 backdrop-blur-xl p-2 shadow-bento pointer-events-auto"
-          >
-            {links.map((link) => (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-14 w-24 rounded-full blur-xl transition-opacity duration-200"
+              style={{
+                left: lightPos.x,
+                opacity: lightPos.active ? 0.5 : 0,
+                background:
+                  'radial-gradient(circle, rgb(var(--accent-1)), rgb(var(--accent-2)) 65%, transparent)',
+              }}
+            />
+            {navLinks.map((link) => (
               <a
-                key={link.id}
+                key={link.label}
                 href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className={`block rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
-                  active === link.id
-                    ? 'bg-subtle text-coral'
-                    : 'text-fg-muted hover:text-fg hover:bg-subtle/60'
-                }`}
+                className="relative z-10 px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ash hover:text-chalk transition-colors"
               >
                 {link.label}
               </a>
             ))}
+          </nav>
+
+          {/* Right Controls */}
+          <div className="hidden md:flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onOpenMenu}
+              title="Open full-screen menu (Shortcut: M)"
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ash hover:text-chalk hover:border-signal/60 transition-colors"
+            >
+              <FiMenu size={12} />
+              Menu
+            </button>
+
             <a
               href={personalInfo.resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => setMobileOpen(false)}
-              className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-coral px-4 py-2.5 text-sm font-semibold text-coral-contrast"
+              className="inline-flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.16em] text-ash hover:text-chalk transition-colors ml-1"
             >
-              <FiFileText size={14} />
-              View Resume PDF
+              CV
+              <FiArrowUpRight size={13} />
             </a>
+
+            <a href="#contact" className="btn-chalk !py-2 !px-4 !text-[11px]">
+              Let’s talk
+            </a>
+          </div>
+
+          {/* Mobile Controls */}
+          <div className="flex md:hidden items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((v) => !v)}
+              className="p-2 rounded-full border border-hairline text-chalk"
+              aria-label="Toggle menu"
+            >
+              {menuOpen ? <FiX size={15} /> : <FiMenu size={15} />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22 }}
+            className="md:hidden bg-void/95 backdrop-blur-xl border-b border-hairline overflow-hidden"
+          >
+            <div className="editorial-wrap py-5 flex flex-col gap-3">
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="font-mono text-xs uppercase tracking-[0.2em] text-ash hover:text-chalk py-1.5"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <div className="pt-3 border-t border-hairline flex gap-3">
+                <a
+                  href={personalInfo.resumeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-hairline flex-1"
+                >
+                  Resume
+                </a>
+                <a
+                  href="#contact"
+                  onClick={() => setMenuOpen(false)}
+                  className="btn-chalk flex-1"
+                >
+                  Let’s talk
+                </a>
+              </div>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

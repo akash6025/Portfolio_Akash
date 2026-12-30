@@ -3,52 +3,37 @@
 @tailwind utilities;
 
 :root {
-  --bg: 247 246 242;
-  --card: 255 255 255;
-  --card-hover: 252 251 249;
-  --subtle: 238 236 230;
-  --border: 218 214 205;
-  --fg: 15 16 21;
-  --fg-muted: 86 88 99;
-  --fg-soft: 132 135 148;
-  --accent: 220 70 42;
-  --accent-rgb: 220, 70, 42;
-  --accent-2: 245 158 11;
-  --accent-2-rgb: 245, 158, 11;
-  --accent-contrast: 255 255 255;
-}
-
-.dark {
-  --bg: 7 8 11;
-  --card: 14 16 22;
-  --card-hover: 19 22 30;
-  --subtle: 21 24 33;
-  --border: 34 39 52;
-  --fg: 246 247 250;
-  --fg-muted: 164 170 186;
-  --fg-soft: 108 114 130;
-  --accent: 255 107 74;
-  --accent-rgb: 255, 107, 74;
-  --accent-2: 251 191 36;
-  --accent-2-rgb: 251, 191, 36;
-  --accent-contrast: 12 10 10;
+  --bg-void: 6 7 13;
+  --bg-surface: 12 14 24;
+  --bg-tile: 17 20 34;
+  --border-hairline: rgba(215, 224, 255, 0.14);
+  --border-strong: rgba(215, 224, 255, 0.34);
+  --ink-chalk: 250 251 255;
+  --ink-ash: 206 214 236;
+  --ink-dim: 150 160 192;
+  --accent-1: 139 92 246;
+  --accent-1-rgb: 139, 92, 246;
+  --accent-2: 34 211 238;
+  --accent-2-rgb: 34, 211, 238;
 }
 
 @layer base {
   html {
+    background-color: rgb(var(--bg-void));
+    color: rgb(var(--ink-chalk));
     scroll-behavior: smooth;
-    scroll-padding-top: 6rem;
+    scroll-padding-top: 5rem;
   }
 
   body {
-    background-color: rgb(var(--bg));
-    color: rgb(var(--fg));
-    @apply font-sans antialiased transition-colors duration-300 overflow-x-hidden;
+    background-color: rgb(var(--bg-void));
+    color: rgb(var(--ink-chalk));
+    @apply font-sans antialiased overflow-x-hidden;
   }
 
   ::selection {
-    background-color: rgba(var(--accent-rgb), 0.24);
-    color: rgb(var(--accent));
+    background-color: rgb(var(--accent-1));
+    color: rgb(var(--bg-void));
   }
 
   ::-webkit-scrollbar {
@@ -56,30 +41,28 @@
   }
 
   ::-webkit-scrollbar-track {
-    background: rgb(var(--bg));
+    background: rgb(var(--bg-void));
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgb(var(--border));
+    background: rgba(var(--accent-1-rgb), 0.35);
     border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(var(--accent-rgb), 0.75);
+    background: rgb(var(--accent-1));
   }
 }
 
-/* Tactile fine grain overlay */
-.grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  opacity: 0.04;
+.editorial-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+  opacity: 0.032;
 }
 
-.gradient-text {
+.duotone-text {
   background: linear-gradient(
-    115deg,
-    rgb(var(--fg)) 15%,
-    rgb(var(--accent)) 58%,
+    110deg,
+    rgb(var(--accent-1)) 0%,
     rgb(var(--accent-2)) 100%
   );
   -webkit-background-clip: text;
@@ -87,93 +70,52 @@
   color: transparent;
 }
 
-.gradient-border {
-  position: relative;
-}
-
-.gradient-border::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: linear-gradient(
-    135deg,
-    rgba(var(--accent-rgb), 0.45),
-    rgba(255, 255, 255, 0.06) 45%,
-    rgba(var(--accent-2-rgb), 0.25)
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-
-.gradient-border:hover::after {
-  opacity: 1;
-}
-
-/* Cursor-reactive spotlight effect */
-.spotlight-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.spotlight-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.25s ease;
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(var(--accent-rgb), 0.13),
-    transparent 65%
-  );
-  z-index: 0;
-}
-
-.spotlight-card:hover::before {
-  opacity: 1;
-}
-
 @layer components {
-  .page-wrap {
-    @apply max-w-6xl mx-auto px-5 sm:px-8;
+  .editorial-wrap {
+    @apply max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12;
   }
 
-  .glass-panel {
-    @apply relative rounded-3xl border border-border bg-card/75 backdrop-blur-xl transition-all duration-300;
+  .btn-chalk {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-chalk px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-void transition-all duration-200 hover:-translate-y-0.5;
   }
 
-  .btn-coral {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-coral-contrast transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0;
-    background: linear-gradient(135deg, rgb(var(--accent)), rgb(var(--accent-2)));
-    box-shadow: 0 12px 30px -12px rgba(var(--accent-rgb), 0.7);
+  .btn-chalk:hover {
+    background: linear-gradient(120deg, rgb(var(--accent-1)), rgb(var(--accent-2)));
+    box-shadow: 0 10px 30px -10px rgba(var(--accent-1-rgb), 0.65);
   }
 
-  .btn-coral:hover {
-    filter: brightness(1.06);
-    box-shadow: 0 16px 38px -10px rgba(var(--accent-rgb), 0.85);
-  }
-
-  .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-card/80 backdrop-blur px-5 py-3 text-sm font-medium text-fg transition-all duration-200 hover:border-coral/50 hover:text-coral hover:-translate-y-0.5 active:translate-y-0;
-  }
-
-  .pill-tag {
-    @apply inline-flex items-center rounded-lg border border-border bg-subtle/80 px-2.5 py-1 font-mono text-[11px] text-fg-muted;
+  .btn-hairline {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-hairline px-5 py-2.5 text-xs font-medium uppercase tracking-[0.14em] text-chalk transition-all duration-200 hover:border-signal hover:text-signal hover:-translate-y-0.5;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-aurora-1,
-  .animate-aurora-2,
-  .animate-aurora-3,
-  .animate-packet {
+  .animate-glow-drift,
+  .animate-glow-drift-2 {
     animation: none !important;
   }
+}
+
+/* Subtle chromatic RGB split glitch on hover (Guillaume Colombel inspired) */
+@keyframes glitchShift {
+  0% {
+    text-shadow: 0 0 0 transparent;
+  }
+  25% {
+    text-shadow: -2px 0 rgba(34, 211, 238, 0.75), 2px 0 rgba(139, 92, 246, 0.75);
+  }
+  50% {
+    text-shadow: 1.5px 0 rgba(34, 211, 238, 0.55), -1.5px 0 rgba(139, 92, 246, 0.55);
+  }
+  75% {
+    text-shadow: -1px 0 rgba(34, 211, 238, 0.4), 1px 0 rgba(139, 92, 246, 0.4);
+  }
+  100% {
+    text-shadow: -0.75px 0 rgba(34, 211, 238, 0.45), 0.75px 0 rgba(139, 92, 246, 0.45);
+  }
+}
+
+.glitch-hover:hover,
+.group:hover .glitch-hover {
+  animation: glitchShift 0.34s ease forwards;
 }

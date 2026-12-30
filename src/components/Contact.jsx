@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { FaGithub, FaLinkedinIn } from 'react-icons/fa';
-import {
-  FiCheck,
-  FiCheckCircle,
-  FiCopy,
-  FiMail,
-  FiMapPin,
-  FiPhone,
-  FiSend,
-} from 'react-icons/fi';
+import { FiArrowUpRight, FiCheck, FiCheckCircle, FiCopy, FiSend } from 'react-icons/fi';
+import Scene3D from './Scene3D';
 import { personalInfo } from '../data/projects';
 
 export default function Contact() {
@@ -27,9 +20,8 @@ export default function Contact() {
   const handleSubmit = (e) => {
     e.preventDefault();
     setSubmitting(true);
-    const formspreeUrl = 'https://formspree.io/f/xvkgjnpr';
 
-    fetch(formspreeUrl, {
+    fetch('https://formspree.io/f/xvkgjnpr', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(formData),
@@ -42,99 +34,88 @@ export default function Contact() {
       .catch(() => {
         window.location.href = `mailto:${personalInfo.email}?subject=Portfolio Contact from ${formData.name}&body=${formData.message}`;
       })
-      .finally(() => {
-        setSubmitting(false);
-      });
+      .finally(() => setSubmitting(false));
   };
 
   return (
-    <section id="contact" className="py-16 sm:py-24">
-      <div className="page-wrap">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Direct Info Bento */}
-          <div className="bento-card lg:col-span-5 p-7 sm:p-8 shadow-bento-light dark:shadow-bento flex flex-col justify-between">
-            <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-coral font-semibold mb-2">
-                Contact
-              </p>
-              <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-fg leading-tight">
-                Let’s talk about your next team or build.
-              </h2>
-              <p className="mt-3 text-sm sm:text-[15px] text-fg-muted leading-relaxed">
-                Available for Software Engineer, AI/ML Engineer, Data Scientist, and Data Analyst opportunities.
-              </p>
+    <section id="contact" className="py-24 sm:py-36">
+      <div className="editorial-wrap">
+        <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-dim mb-10">
+          [06] Contact
+        </div>
 
-              <div className="mt-7 space-y-3">
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-border bg-subtle/60 px-4 py-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <FiMail size={16} className="text-coral flex-shrink-0" />
-                    <a
-                      href={`mailto:${personalInfo.email}`}
-                      className="text-sm text-fg truncate hover:text-coral transition-colors"
-                    >
-                      {personalInfo.email}
-                    </a>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleCopy}
-                    className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2 py-1 font-mono text-[10px] text-fg-muted hover:text-coral transition-colors"
-                    aria-label="Copy email"
-                  >
-                    {copied ? <FiCheck size={12} className="text-coral" /> : <FiCopy size={12} />}
-                    {copied ? 'Copied' : 'Copy'}
-                  </button>
-                </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-16">
+          <div className="lg:col-span-8 space-y-4">
+            <h2 className="font-display text-[clamp(2.4rem,6vw,5rem)] font-medium tracking-[-0.03em] leading-[1.02] text-chalk">
+              Let’s build something{' '}
+              <span className="duotone-text">measurable</span> together.
+            </h2>
+            <p className="text-base sm:text-lg text-ash max-w-xl">
+              {personalInfo.contactLine}
+            </p>
+          </div>
+          <div className="lg:col-span-4 h-44 sm:h-52 relative hidden sm:block">
+            <Scene3D mode="vector" compact />
+          </div>
+        </div>
 
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+          {/* Direct Links */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="border-t border-hairline">
+              <div className="py-5 border-b border-hairline flex items-center justify-between gap-3">
                 <a
-                  href={`tel:${personalInfo.phone.replace(/\s+/g, '')}`}
-                  className="flex items-center gap-3 rounded-xl border border-border bg-subtle/60 px-4 py-3 text-sm text-fg hover:border-coral/40 transition-colors"
+                  href={`mailto:${personalInfo.email}`}
+                  className="font-mono text-xs sm:text-sm text-chalk hover:text-signal transition-colors break-all"
                 >
-                  <FiPhone size={16} className="text-coral flex-shrink-0" />
-                  {personalInfo.phone}
+                  {personalInfo.email}
                 </a>
-
-                <div className="flex items-center gap-3 rounded-xl border border-border bg-subtle/60 px-4 py-3 text-sm text-fg-muted">
-                  <FiMapPin size={16} className="text-coral flex-shrink-0" />
-                  {personalInfo.location}
-                </div>
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  data-cursor="COPY"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-hairline px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ash hover:text-chalk hover:border-chalk transition-colors"
+                >
+                  {copied ? <FiCheck size={11} className="text-signal" /> : <FiCopy size={11} />}
+                  {copied ? 'Copied' : 'Copy'}
+                </button>
               </div>
-            </div>
 
-            <div className="mt-7 flex gap-2.5">
               <a
                 href={personalInfo.github}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-secondary flex-1"
+                className="py-5 border-b border-hairline flex items-center justify-between font-mono text-xs sm:text-sm text-ash hover:text-chalk transition-colors"
               >
-                <FaGithub size={16} />
-                GitHub
+                <span className="inline-flex items-center gap-2.5">
+                  <FaGithub size={15} />
+                  github.com/akash6025
+                </span>
+                <FiArrowUpRight size={14} />
               </a>
+
               <a
                 href={personalInfo.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-secondary flex-1"
+                className="py-5 border-b border-hairline flex items-center justify-between font-mono text-xs sm:text-sm text-ash hover:text-chalk transition-colors"
               >
-                <FaLinkedinIn size={16} />
-                LinkedIn
+                <span className="inline-flex items-center gap-2.5">
+                  <FaLinkedinIn size={15} />
+                  LinkedIn Profile
+                </span>
+                <FiArrowUpRight size={14} />
               </a>
             </div>
           </div>
 
-          {/* Right Message Form Bento */}
-          <form
-            onSubmit={handleSubmit}
-            className="bento-card lg:col-span-7 p-7 sm:p-8 shadow-bento-light dark:shadow-bento space-y-5"
-          >
-            <h3 className="text-xl font-bold text-fg">Send a message</h3>
-
-            <div className="grid sm:grid-cols-2 gap-4">
+          {/* Minimalist Hairline Form */}
+          <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-6">
+            <div className="grid sm:grid-cols-2 gap-6">
               <div>
                 <label
                   htmlFor="contact-name"
-                  className="block text-xs font-semibold text-fg-muted mb-1.5"
+                  className="block font-mono text-[10px] uppercase tracking-[0.18em] text-dim mb-2"
                 >
                   Name
                 </label>
@@ -143,17 +124,15 @@ export default function Contact() {
                   type="text"
                   required
                   value={formData.name}
-                  onChange={(e) =>
-                    setFormData({ ...formData, name: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   placeholder="Your name"
-                  className="w-full rounded-xl border border-border bg-subtle/60 px-4 py-2.5 text-sm text-fg placeholder:text-fg-soft focus:outline-none focus:border-coral transition-colors"
+                  className="w-full bg-transparent border-b border-hairline py-3 text-sm text-chalk placeholder:text-dim focus:outline-none focus:border-signal transition-colors"
                 />
               </div>
               <div>
                 <label
                   htmlFor="contact-email"
-                  className="block text-xs font-semibold text-fg-muted mb-1.5"
+                  className="block font-mono text-[10px] uppercase tracking-[0.18em] text-dim mb-2"
                 >
                   Email
                 </label>
@@ -162,11 +141,9 @@ export default function Contact() {
                   type="email"
                   required
                   value={formData.email}
-                  onChange={(e) =>
-                    setFormData({ ...formData, email: e.target.value })
-                  }
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   placeholder="you@company.com"
-                  className="w-full rounded-xl border border-border bg-subtle/60 px-4 py-2.5 text-sm text-fg placeholder:text-fg-soft focus:outline-none focus:border-coral transition-colors"
+                  className="w-full bg-transparent border-b border-hairline py-3 text-sm text-chalk placeholder:text-dim focus:outline-none focus:border-signal transition-colors"
                 />
               </div>
             </div>
@@ -174,37 +151,35 @@ export default function Contact() {
             <div>
               <label
                 htmlFor="contact-message"
-                className="block text-xs font-semibold text-fg-muted mb-1.5"
+                className="block font-mono text-[10px] uppercase tracking-[0.18em] text-dim mb-2"
               >
                 Message
               </label>
               <textarea
                 id="contact-message"
                 required
-                rows={5}
+                rows={4}
                 value={formData.message}
-                onChange={(e) =>
-                  setFormData({ ...formData, message: e.target.value })
-                }
-                placeholder="Tell me about the role, project, or idea..."
-                className="w-full rounded-xl border border-border bg-subtle/60 px-4 py-2.5 text-sm text-fg placeholder:text-fg-soft focus:outline-none focus:border-coral transition-colors resize-none"
+                onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                placeholder="Tell me about the role, team, or project..."
+                className="w-full bg-transparent border-b border-hairline py-3 text-sm text-chalk placeholder:text-dim focus:outline-none focus:border-signal transition-colors resize-none"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitted || submitting}
-              className="btn-coral w-full py-3 disabled:opacity-75"
+              className="btn-chalk !py-3 !px-7 disabled:opacity-70"
             >
               {submitted ? (
                 <>
-                  <FiCheckCircle size={16} />
-                  Message Sent!
+                  <FiCheckCircle size={14} />
+                  Message sent
                 </>
               ) : (
                 <>
-                  <FiSend size={15} />
-                  {submitting ? 'Sending...' : 'Send Message'}
+                  <FiSend size={13} />
+                  {submitting ? 'Sending...' : 'Send message'}
                 </>
               )}
             </button>
