@@ -15,16 +15,6 @@ export const personalInfo = {
     "I'm a final-year B.Tech student in Computer Science & Engineering (Data Science) at KIT's College of Engineering, Kolhapur (2027). I work across data analytics, machine learning, and full-stack development, and I like turning raw data and ideas into working products. My projects include a RAG-based insurance policy verifier, an NLP complaint classifier, and a real-time canteen platform with AI demand forecasting. I'm looking for data, ML/AI, and software engineering roles where I can keep building and learning.",
 };
 
-// Role-specific resume dropdown options.
-// Place matching PDFs inside /public (or keep /Akash_Jadhav_Resume.pdf as default).
-export const resumeVersions = [
-  { label: 'Software Engineer', file: '/Akash__Jadhav_Master.pdf' },
-  { label: 'Data Analyst', file: '/Akash__Jadhav_Master.pdf' },
-  { label: 'Data Scientist', file: '/Akash__Jadhav_Master.pdf' },
-  { label: 'ML Engineer', file: '/Akash__Jadhav_Master.pdf' },
-  { label: 'AI Engineer', file: '/Akash__Jadhav_Master.pdf' },
-];
-
 export const projectCategories = [
   { id: 'all', label: 'All' },
   { id: 'swe', label: 'Full-Stack' },
